@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZeloraTech — HR Automation Engine</title>
+<link rel="icon" type="image/png" href="assets/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --z-navy:    #060b18;
+    --z-dark:    #0b1225;
+    --z-card:    #0f1a30;
+    --z-border:  #1a2d50;
+    --z-cyan:    #00d4ff;
+    --z-blue:    #0066ff;
+    --z-green:   #00ff88;
+    --z-amber:   #ffaa00;
+    --z-red:     #ff4455;
+    --z-purple:  #a855f7;
+    --z-text:    #e2e8f0;
+    --z-muted:   #64748b;
+    --z-subtle:  #1e3a5f;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--z-navy);
+    color: var(--z-text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Glow orbs */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb-1 { width: 500px; height: 500px; background: rgba(0,102,255,0.12); top: -100px; right: -100px; }
+  .orb-2 { width: 400px; height: 400px; background: rgba(0,212,255,0.08); bottom: 100px; left: -100px; }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(6,11,24,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--z-border);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+  }
+
+  .nav-brand {
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .nav-logo {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--z-blue), var(--z-cyan));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 16px;
+    color: white;
+    letter-spacing: -1px;
+  }
+
+  .nav-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 17px;
+    color: white;
+  }
+
+  .nav-title span {
+    color: var(--z-cyan);
+  }
+
+  .nav-subtitle {
+    font-size: 11px;
+    color: var(--z-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .nav-right {
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .status-pill {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(0,255,136,0.1);
+    border: 1px solid rgba(0,255,136,0.2);
+    border-radius: 100px;
+    padding: 5px 12px;
+    font-size: 12px; font-weight: 500;
+    color: var(--z-green);
+  }
+
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--z-green);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .nav-badge {
+    font-size: 11px;
+    background: var(--z-subtle);
+    color: var(--z-cyan);
+    border: 1px solid var(--z-border);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ── LAYOUT ── */
+  .container {
+    position: relative; z-index: 1;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    margin-bottom: 2.5rem;
+    padding: 2rem 0 1rem;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(0,212,255,0.08);
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 100px;
+    padding: 5px 14px;
+    font-size: 12px;
+    color: var(--z-cyan);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-weight: 500;
+    margin-bottom: 1rem;
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 800;
+    line-height: 1.15;
+    color: white;
+    margin-bottom: 0.75rem;
+  }
+
+  .hero h1 .accent {
+    background: linear-gradient(90deg, var(--z-cyan), var(--z-blue));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero p {
+    font-size: 15px;
+    color: var(--z-muted);
+    max-width: 600px;
+    line-height: 1.7;
+  }
+
+  /* ── STATS ROW ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 2rem;
+  }
+
+  .stat-card {
+    background: var(--z-card);
+    border: 1px solid var(--z-border);
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .stat-card:hover {
+    border-color: rgba(0,212,255,0.3);
+    transform: translateY(-2px);
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--z-blue), var(--z-cyan));
+  }
+
+  .stat-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--z-muted);
+    margin-bottom: 8px;
+  }
+
+  .stat-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: white;
+    margin-bottom: 4px;
+  }
+
+  .stat-sub {
+    font-size: 12px;
+    color: var(--z-muted);
+  }
+
+  .stat-icon {
+    position: absolute;
+    right: 1.25rem; top: 50%;
+    transform: translateY(-50%);
+    font-size: 28px;
+    opacity: 0.15;
+  }
+
+  /* ── MAIN GRID ── */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--z-card);
+    border: 1px solid var(--z-border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--z-border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: white;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .card-body { padding: 1.5rem; }
+
+  /* ── API TESTER ── */
+  .endpoint-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .endpoint-btn {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--z-border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    width: 100%;
+  }
+
+  .endpoint-btn:hover {
+    background: rgba(0,212,255,0.05);
+    border-color: rgba(0,212,255,0.2);
+  }
+
+  .endpoint-btn.active {
+    background: rgba(0,212,255,0.08);
+    border-color: rgba(0,212,255,0.3);
+  }
+
+  .method {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    padding: 3px 7px;
+    border-radius: 5px;
+    min-width: 50px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .method.post { background: rgba(0,255,136,0.15); color: var(--z-green); border: 1px solid rgba(0,255,136,0.2); }
+  .method.get  { background: rgba(0,102,255,0.15); color: #60a5fa; border: 1px solid rgba(0,102,255,0.2); }
+  .method.del  { background: rgba(255,68,85,0.15); color: var(--z-red); border: 1px solid rgba(255,68,85,0.2); }
+
+  .endpoint-path {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--z-text);
+    flex: 1;
+  }
+
+  .endpoint-desc {
+    font-size: 11px;
+    color: var(--z-muted);
+  }
+
+  /* ── REQUEST PANEL ── */
+  .request-panel {
+    display: none;
+    margin-top: 12px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--z-border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .request-panel.visible { display: block; }
+
+  .panel-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--z-border);
+  }
+
+  .panel-tab {
+    padding: 8px 16px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--z-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+
+  .panel-tab.active {
+    color: var(--z-cyan);
+    border-bottom-color: var(--z-cyan);
+  }
+
+  .panel-content { padding: 12px; }
+
+  .code-area {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid var(--z-border);
+    border-radius: 8px;
+    padding: 12px;
+    color: #94a3b8;
+    width: 100%;
+    min-height: 100px;
+    resize: vertical;
+    outline: none;
+    line-height: 1.6;
+  }
+
+  .code-area:focus {
+    border-color: rgba(0,212,255,0.3);
+    color: var(--z-text);
+  }
+
+  .run-btn {
+    margin-top: 10px;
+    background: linear-gradient(135deg, var(--z-blue), var(--z-cyan));
+    border: none;
+    border-radius: 8px;
+    padding: 9px 20px;
+    color: white;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+    letter-spacing: 0.03em;
+  }
+
+  .run-btn:hover { opacity: 0.9; transform: scale(1.02); }
+  .run-btn:active { transform: scale(0.98); }
+
+  .response-box {
+    margin-top: 12px;
+    background: rgba(0,0,0,0.5);
+    border: 1px solid var(--z-border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .response-header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--z-border);
+    font-size: 11px;
+  }
+
+  .response-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+  }
+
+  .code-200 { background: rgba(0,255,136,0.15); color: var(--z-green); }
+  .code-err { background: rgba(255,68,85,0.15); color: var(--z-red); }
+
+  .response-body {
+    padding: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    line-height: 1.7;
+    color: #94a3b8;
+    max-height: 200px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  .json-key   { color: #60a5fa; }
+  .json-str   { color: #86efac; }
+  .json-num   { color: #fbbf24; }
+  .json-bool  { color: #f472b6; }
+  .json-null  { color: #94a3b8; }
+
+  /* ── AGENT FLOW ── */
+  .flow-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0.5rem 0;
+  }
+
+  .flow-step {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--z-border);
+    border-radius: 10px;
+    transition: all 0.3s;
+  }
+
+  .flow-step.active {
+    background: rgba(0,212,255,0.06);
+    border-color: rgba(0,212,255,0.25);
+    box-shadow: 0 0 20px rgba(0,212,255,0.06);
+  }
+
+  .flow-step.done {
+    background: rgba(0,255,136,0.04);
+    border-color: rgba(0,255,136,0.15);
+  }
+
+  .flow-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .fi-mem   { background: rgba(168,85,247,0.15); }
+  .fi-class { background: rgba(0,102,255,0.15); }
+  .fi-route { background: rgba(0,212,255,0.15); }
+  .fi-agent { background: rgba(0,255,136,0.15); }
+  .fi-audit { background: rgba(255,170,0,0.15); }
+
+  .flow-info { flex: 1; }
+  .flow-name { font-size: 13px; font-weight: 500; color: white; }
+  .flow-desc { font-size: 11px; color: var(--z-muted); margin-top: 1px; }
+
+  .flow-status {
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+
+  .fs-wait   { background: rgba(100,116,139,0.15); color: var(--z-muted); }
+  .fs-active { background: rgba(0,212,255,0.15); color: var(--z-cyan); animation: blink 1s infinite; }
+  .fs-done   { background: rgba(0,255,136,0.15); color: var(--z-green); }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+  /* ── EMPLOYEES ── */
+  .emp-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .emp-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--z-border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .emp-row:hover,
+  .emp-row.selected {
+    background: rgba(0,212,255,0.04);
+    border-color: rgba(0,212,255,0.28);
+  }
+
+  .emp-row.selected .emp-id {
+    background: rgba(0,212,255,0.16);
+    box-shadow: 0 0 18px rgba(0,212,255,0.10);
+  }
+
+  .emp-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .av-1 { background: linear-gradient(135deg,#0066ff,#00d4ff); }
+  .av-2 { background: linear-gradient(135deg,#a855f7,#0066ff); }
+  .av-3 { background: linear-gradient(135deg,#00ff88,#0066ff); }
+  .av-4 { background: linear-gradient(135deg,#ffaa00,#ff4455); }
+
+  .emp-info { flex: 1; }
+  .emp-name { font-size: 13px; font-weight: 500; color: white; }
+  .emp-meta { font-size: 11px; color: var(--z-muted); }
+  .emp-id   { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--z-cyan); background: rgba(0,212,255,0.08); padding: 2px 7px; border-radius: 4px; }
+
+  /* ── BOTTOM GRID ── */
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  /* ── AUDIT TABLE ── */
+  .audit-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  .audit-table th {
+    text-align: left;
+    padding: 8px 12px;
+    color: var(--z-muted);
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-bottom: 1px solid var(--z-border);
+  }
+
+  .audit-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(26,45,80,0.5);
+    color: var(--z-text);
+    vertical-align: middle;
+  }
+
+  .audit-table tr:last-child td { border-bottom: none; }
+  .audit-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .empty-state { color: var(--z-muted); font-size: 12px; padding: 12px; }
+
+  .intent-tag {
+    font-size: 10px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .it-leave      { background: rgba(168,85,247,0.15); color: #c084fc; }
+  .it-scheduling { background: rgba(0,102,255,0.15);  color: #60a5fa; }
+  .it-compliance { background: rgba(255,170,0,0.15);  color: var(--z-amber); }
+  .it-clarif     { background: rgba(100,116,139,0.15);color: var(--z-muted); }
+
+  .status-tag {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+
+  .st-success { background: rgba(0,255,136,0.1); color: var(--z-green); }
+  .st-partial { background: rgba(255,170,0,0.1); color: var(--z-amber); }
+  .st-failed  { background: rgba(255,68,85,0.1); color: var(--z-red); }
+
+  .conf-bar {
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .conf-track {
+    flex: 1; height: 4px; background: rgba(255,255,255,0.05);
+    border-radius: 2px; overflow: hidden;
+  }
+
+  .conf-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--z-blue), var(--z-cyan));
+  }
+
+  /* ── MEMORY VIZ ── */
+  .mem-section { margin-bottom: 1.25rem; }
+  .mem-label {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--z-muted); font-weight: 600; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .mem-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .md-stm { background: var(--z-cyan); }
+  .md-ltm { background: var(--z-purple); }
+
+  .mem-entries { display: flex; flex-direction: column; gap: 6px; }
+
+  .mem-entry {
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .me-stm { background: rgba(0,212,255,0.05); border: 1px solid rgba(0,212,255,0.1); }
+  .me-ltm { background: rgba(168,85,247,0.05); border: 1px solid rgba(168,85,247,0.1); }
+
+  .mem-role { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 3px; }
+  .mr-user  { color: var(--z-cyan); }
+  .mr-agent { color: #94a3b8; }
+  .mr-ltm   { color: #c084fc; }
+
+  .sig-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    background: rgba(168,85,247,0.1);
+    color: #c084fc;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-top: 4px;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative; z-index: 1;
+    border-top: 1px solid var(--z-border);
+    padding: 1.5rem 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 2rem;
+  }
+
+  .footer-brand {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    color: var(--z-muted);
+  }
+
+  .footer-brand strong { color: var(--z-cyan); }
+
+  .footer-links { display: flex; gap: 1.5rem; }
+  .footer-links a {
+    font-size: 12px;
+    color: var(--z-muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--z-cyan); }
+
+  .tag {
+    font-size: 10px;
+    background: rgba(0,212,255,0.08);
+    border: 1px solid rgba(0,212,255,0.15);
+    color: var(--z-cyan);
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+
+  /* Loading animation */
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner {
+    width: 14px; height: 14px;
+    border: 2px solid rgba(0,212,255,0.2);
+    border-top-color: var(--z-cyan);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: inline-block;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--z-border); border-radius: 2px; }
+
+  /* Fade in */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up { animation: fadeUp 0.5s ease both; }
+  .fade-up:nth-child(1) { animation-delay: 0.05s; }
+  .fade-up:nth-child(2) { animation-delay: 0.10s; }
+  .fade-up:nth-child(3) { animation-delay: 0.15s; }
+  .fade-up:nth-child(4) { animation-delay: 0.20s; }
+</style>
+</head>
+<body>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <img src="assets/logo.png" alt="ZeloraTech Logo" style="height: 40px; width: auto; object-fit: contain; aspect-ratio: 95/63;">
+    <div>
+      <div class="nav-title">Zelora<span>Tech</span></div>
+      <div class="nav-subtitle">HR Automation ENGINE</div>
+    </div>
+  </div>
+  <div class="nav-right">
+    <div class="status-pill">
+      <div class="status-dot"></div>
+      System Online
+    </div>
+    <div class="nav-badge">v1.0.0</div>
+    <div class="nav-badge">LangGraph</div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="container">
+
+  <!-- HERO -->
+  <div class="hero fade-up">
+    <div class="hero-eyebrow">⚡ Multi-Agent Task Routing Engine</div>
+    <h1>HR Automation<br><span class="accent">Powered by AI Agents</span></h1>
+    <p>Central orchestrator built with LangGraph — classifies natural language HR requests and routes them to specialist sub-agents with persistent memory and full audit trail.</p>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-card fade-up">
+      <div class="stat-label">Sub-Agents</div>
+      <div class="stat-value">4</div>
+      <div class="stat-sub">Scheduling · Leave · Compliance · Clarification</div>
+      <div class="stat-icon">🤖</div>
+    </div>
+    <div class="stat-card fade-up">
+      <div class="stat-label">API Endpoints</div>
+      <div class="stat-value">6</div>
+      <div class="stat-sub">Request · Audit · Memory · Health</div>
+      <div class="stat-icon">⚡</div>
+    </div>
+    <div class="stat-card fade-up">
+      <div class="stat-label">Memory Tiers</div>
+      <div class="stat-value">2</div>
+      <div class="stat-sub">STM (session) + LTM (persistent SQLite)</div>
+      <div class="stat-icon">🧠</div>
+    </div>
+    <div class="stat-card fade-up">
+      <div class="stat-label">LTM Threshold</div>
+      <div class="stat-value">0.55</div>
+      <div class="stat-sub">Significance score to persist to LTM</div>
+      <div class="stat-icon">📊</div>
+    </div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+
+    <!-- LEFT: API TESTER -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Live API Explorer</div>
+        <div class="tag">localhost:8000</div>
+      </div>
+      <div class="card-body">
+        <div class="endpoint-list" id="endpointList">
+
+          <div>
+            <button class="endpoint-btn active" onclick="selectEndpoint(this, 'request')">
+              <span class="method post">POST</span>
+              <span class="endpoint-path">/api/request</span>
+              <span class="endpoint-desc">Submit HR request to FastAPI</span>
+            </button>
+            <div class="request-panel visible" id="panel-request">
+              <div class="panel-tabs">
+                <div class="panel-tab active">Body</div>
+              </div>
+              <div class="panel-content">
+                <textarea class="code-area" id="body-request" rows="6">{
+  "user_id": "emp_001",
+  "message": "I want to take annual leave from June 10th to June 14th",
+  "session_id": "session-001"
+}</textarea>
+                <button class="run-btn" onclick="runRequest('request')">▶ Execute Request</button>
+                <div class="response-box" id="resp-request" style="display:none"></div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <button class="endpoint-btn" onclick="selectEndpoint(this, 'audit')">
+              <span class="method get">GET</span>
+              <span class="endpoint-path">/api/audit</span>
+              <span class="endpoint-desc">Retrieve audit log from SQLite</span>
+            </button>
+            <div class="request-panel" id="panel-audit">
+              <div class="panel-content" style="padding-top:12px">
+                <div style="font-size:12px;color:var(--z-muted);margin-bottom:8px">Query params (optional):</div>
+                <textarea class="code-area" id="body-audit" rows="3">user_id=emp_001&limit=5</textarea>
+                <button class="run-btn" onclick="runRequest('audit')">▶ Execute Request</button>
+                <div class="response-box" id="resp-audit" style="display:none"></div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <button class="endpoint-btn" onclick="selectEndpoint(this, 'memory-get')">
+              <span class="method get">GET</span>
+              <span class="endpoint-path">/api/memory/{user_id}</span>
+              <span class="endpoint-desc">View live memory snapshot</span>
+            </button>
+            <div class="request-panel" id="panel-memory-get">
+              <div class="panel-content" style="padding-top:12px">
+                <div style="font-size:12px;color:var(--z-muted);margin-bottom:8px">User ID:</div>
+                <textarea class="code-area" id="body-memory-get" rows="2">emp_001</textarea>
+                <button class="run-btn" onclick="runRequest('memory-get')">▶ Execute Request</button>
+                <div class="response-box" id="resp-memory-get" style="display:none"></div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <button class="endpoint-btn" onclick="selectEndpoint(this, 'memory-post')">
+              <span class="method post">POST</span>
+              <span class="endpoint-path">/api/memory</span>
+              <span class="endpoint-desc">Add LTM entry manually</span>
+            </button>
+            <div class="request-panel" id="panel-memory-post">
+              <div class="panel-content" style="padding-top:12px">
+                <textarea class="code-area" id="body-memory-post" rows="6">{
+  "user_id": "emp_001",
+  "event_type": "LEAVE",
+  "summary": "Annual leave approved June 10–14",
+  "significance": 0.90
+}</textarea>
+                <button class="run-btn" onclick="runRequest('memory-post')">▶ Execute Request</button>
+                <div class="response-box" id="resp-memory-post" style="display:none"></div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <button class="endpoint-btn" onclick="selectEndpoint(this, 'memory-del')">
+              <span class="method del">DEL</span>
+              <span class="endpoint-path">/api/memory/{user_id}</span>
+              <span class="endpoint-desc">Clear STM for user</span>
+            </button>
+            <div class="request-panel" id="panel-memory-del">
+              <div class="panel-content" style="padding-top:12px">
+                <div style="font-size:12px;color:var(--z-muted);margin-bottom:8px">User ID to clear STM:</div>
+                <textarea class="code-area" id="body-memory-del" rows="2">emp_001</textarea>
+                <button class="run-btn" onclick="runRequest('memory-del')">▶ Execute Request</button>
+                <div class="response-box" id="resp-memory-del" style="display:none"></div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <button class="endpoint-btn" onclick="selectEndpoint(this, 'health')">
+              <span class="method get">GET</span>
+              <span class="endpoint-path">/api/health</span>
+              <span class="endpoint-desc">Live health check</span>
+            </button>
+            <div class="request-panel" id="panel-health">
+              <div class="panel-content" style="padding-top:12px">
+                <div style="font-size:12px;color:var(--z-muted);margin-bottom:8px">No parameters needed.</div>
+                <button class="run-btn" onclick="runRequest('health')">▶ Execute Request</button>
+                <div class="response-box" id="resp-health" style="display:none"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div style="display:flex;flex-direction:column;gap:20px;">
+
+      <!-- AGENT PIPELINE -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Pipeline Flow</div>
+          <button onclick="animateFlow()" style="background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.2);color:var(--z-cyan);font-size:11px;padding:4px 10px;border-radius:6px;cursor:pointer;font-family:'Syne',sans-serif;">▶ Simulate</button>
+        </div>
+        <div class="card-body" style="padding:1rem">
+          <div class="flow-container" id="flowSteps">
+            <div class="flow-step" id="fs0">
+              <div class="flow-icon fi-mem">🧠</div>
+              <div class="flow-info">
+                <div class="flow-name">retrieve_memory</div>
+                <div class="flow-desc">Load STM + LTM context</div>
+              </div>
+              <div class="flow-status fs-wait" id="fst0">WAIT</div>
+            </div>
+            <div class="flow-step" id="fs1">
+              <div class="flow-icon fi-class">🔍</div>
+              <div class="flow-info">
+                <div class="flow-name">classify_intent</div>
+                <div class="flow-desc">Keyword → LLM classification</div>
+              </div>
+              <div class="flow-status fs-wait" id="fst1">WAIT</div>
+            </div>
+            <div class="flow-step" id="fs2">
+              <div class="flow-icon fi-route">⚡</div>
+              <div class="flow-info">
+                <div class="flow-name">route_intent</div>
+                <div class="flow-desc">Confidence threshold check</div>
+              </div>
+              <div class="flow-status fs-wait" id="fst2">WAIT</div>
+            </div>
+            <div class="flow-step" id="fs3">
+              <div class="flow-icon fi-agent">🤖</div>
+              <div class="flow-info">
+                <div class="flow-name">run_leave_agent</div>
+                <div class="flow-desc">Mock response + retry logic</div>
+              </div>
+              <div class="flow-status fs-wait" id="fst3">WAIT</div>
+            </div>
+            <div class="flow-step" id="fs4">
+              <div class="flow-icon fi-mem">💾</div>
+              <div class="flow-info">
+                <div class="flow-name">update_memory</div>
+                <div class="flow-desc">STM append + LTM gate (≥0.55)</div>
+              </div>
+              <div class="flow-status fs-wait" id="fst4">WAIT</div>
+            </div>
+            <div class="flow-step" id="fs5">
+              <div class="flow-icon fi-audit">📋</div>
+              <div class="flow-info">
+                <div class="flow-name">write_audit</div>
+                <div class="flow-desc">Append-only audit record</div>
+              </div>
+              <div class="flow-status fs-wait" id="fst5">WAIT</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EMPLOYEES -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Mock Employees</div>
+          <span class="tag" id="employeeTag">4 records</span>
+        </div>
+        <div class="card-body" style="padding:1rem">
+          <div class="emp-list">
+            <div class="emp-row selected" data-emp-id="emp_001" onclick="fillRequest('emp_001')">
+              <div class="emp-avatar av-1">AJ</div>
+              <div class="emp-info">
+                <div class="emp-name">Alice Johnson</div>
+                <div class="emp-meta">Engineering · Senior SWE</div>
+              </div>
+              <div class="emp-id">emp_001</div>
+            </div>
+            <div class="emp-row" data-emp-id="emp_002" onclick="fillRequest('emp_002')">
+              <div class="emp-avatar av-2">BS</div>
+              <div class="emp-info">
+                <div class="emp-name">Bob Smith</div>
+                <div class="emp-meta">Marketing · Specialist</div>
+              </div>
+              <div class="emp-id">emp_002</div>
+            </div>
+            <div class="emp-row" data-emp-id="emp_003" onclick="fillRequest('emp_003')">
+              <div class="emp-avatar av-3">CD</div>
+              <div class="emp-info">
+                <div class="emp-name">Carol Davis</div>
+                <div class="emp-meta">HR · Coordinator</div>
+              </div>
+              <div class="emp-id">emp_003</div>
+            </div>
+            <div class="emp-row" data-emp-id="emp_004" onclick="fillRequest('emp_004')">
+              <div class="emp-avatar av-4">DL</div>
+              <div class="emp-info">
+                <div class="emp-name">David Lee</div>
+                <div class="emp-meta">Engineering · Manager</div>
+              </div>
+              <div class="emp-id">emp_004</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- BOTTOM GRID -->
+  <div class="bottom-grid">
+
+    <!-- AUDIT LOG -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Audit Log Preview</div>
+        <span class="tag" id="auditTag">Append-only · SQLite</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="audit-table">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Intent</th>
+              <th>Confidence</th>
+              <th>Agent</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="auditTableBody">
+            <tr>
+              <td><code style="font-size:11px;color:var(--z-cyan)">emp_001</code></td>
+              <td><span class="intent-tag it-leave">LEAVE</span></td>
+              <td>
+                <div class="conf-bar">
+                  <div class="conf-track"><div class="conf-fill" style="width:92%"></div></div>
+                  <span style="font-size:10px;font-family:monospace;color:var(--z-muted)">0.92</span>
+                </div>
+              </td>
+              <td style="font-size:11px">LeaveAgent</td>
+              <td><span class="status-tag st-success">SUCCESS</span></td>
+            </tr>
+            <tr>
+              <td><code style="font-size:11px;color:var(--z-cyan)">emp_001</code></td>
+              <td><span class="intent-tag it-scheduling">SCHEDULING</span></td>
+              <td>
+                <div class="conf-bar">
+                  <div class="conf-track"><div class="conf-fill" style="width:90%"></div></div>
+                  <span style="font-size:10px;font-family:monospace;color:var(--z-muted)">0.90</span>
+                </div>
+              </td>
+              <td style="font-size:11px">SchedulingAgent</td>
+              <td><span class="status-tag st-success">SUCCESS</span></td>
+            </tr>
+            <tr>
+              <td><code style="font-size:11px;color:var(--z-cyan)">emp_002</code></td>
+              <td><span class="intent-tag it-compliance">COMPLIANCE</span></td>
+              <td>
+                <div class="conf-bar">
+                  <div class="conf-track"><div class="conf-fill" style="width:88%"></div></div>
+                  <span style="font-size:10px;font-family:monospace;color:var(--z-muted)">0.88</span>
+                </div>
+              </td>
+              <td style="font-size:11px">ComplianceAgent</td>
+              <td><span class="status-tag st-success">SUCCESS</span></td>
+            </tr>
+            <tr>
+              <td><code style="font-size:11px;color:var(--z-cyan)">emp_003</code></td>
+              <td><span class="intent-tag it-clarif">CLARIFICATION</span></td>
+              <td>
+                <div class="conf-bar">
+                  <div class="conf-track"><div class="conf-fill" style="width:35%"></div></div>
+                  <span style="font-size:10px;font-family:monospace;color:var(--z-muted)">0.35</span>
+                </div>
+              </td>
+              <td style="font-size:11px">ClarificationAgent</td>
+              <td><span class="status-tag st-partial">PARTIAL</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MEMORY VIZ -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Memory System</div>
+        <span class="tag" id="memoryTag">emp_001 snapshot</span>
+      </div>
+      <div class="card-body">
+        <div class="mem-section">
+          <div class="mem-label">
+            <div class="mem-dot md-stm"></div>
+            Short-Term Memory (STM) — in-process deque
+          </div>
+          <div class="mem-entries" id="stmEntries">
+            <div class="mem-entry me-stm">
+              <div class="mem-role mr-user">user</div>
+              I want to take annual leave from June 10th to June 14th
+            </div>
+            <div class="mem-entry me-stm">
+              <div class="mem-role mr-agent">agent</div>
+              Hi Alice Johnson, I can help with this leave request. Your current balance is annual 12 days...
+            </div>
+            <div class="mem-entry me-stm">
+              <div class="mem-role mr-user">user</div>
+              Can you schedule a meeting with my manager on Friday at 2pm?
+            </div>
+            <div class="mem-entry me-stm">
+              <div class="mem-role mr-agent">agent</div>
+              Hi Alice, your next recorded event is Performance Review on June 5 at 14:00...
+            </div>
+          </div>
+        </div>
+
+        <div class="mem-section">
+          <div class="mem-label">
+            <div class="mem-dot md-ltm"></div>
+            Long-Term Memory (LTM) — SQLite persisted
+          </div>
+          <div class="mem-entries" id="ltmEntries">
+            <div class="mem-entry me-ltm">
+              <div class="mem-role mr-ltm">LEAVE · persisted</div>
+              [LEAVE] User: 'I want to take annual leave June 10–14' → Agent: 'Hi Alice, balance is annual 12 days...'
+              <div><span class="sig-badge">sig = 0.65 ✓</span></div>
+            </div>
+            <div class="mem-entry me-ltm" style="opacity:0.5">
+              <div class="mem-role" style="color:var(--z-muted)">SCHEDULING · not persisted</div>
+              [SCHEDULING] User: 'Schedule meeting Friday 2pm' → Agent: 'Next event: Performance Review...'
+              <div><span class="sig-badge" style="background:rgba(100,116,139,0.1);color:var(--z-muted)">sig = 0.60 ✓ (above threshold)</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">
+    Built for <strong>ZeloraTech Pte Ltd</strong> — Live dashboard + API testing on one root URL
+  </div>
+  <div class="footer-links">
+    <a href="https://www.zeloratech.com" target="_blank">zeloratech.com</a>
+    <a href="/api/health" target="_blank">Health Check JSON</a>
+  </div>
+  <div class="tag">LangGraph + FastAPI + SQLite</div>
+</footer>
+
+<script>
+  const knownEmployees = {
+    emp_001: { name: 'Alice Johnson', message: 'I want to take annual leave from June 10th to June 14th' },
+    emp_002: { name: 'Bob Smith', message: 'I want to take sick leave tomorrow' },
+    emp_003: { name: 'Carol Davis', message: 'What is the remote work policy?' },
+    emp_004: { name: 'David Lee', message: 'Can you schedule a performance review for next week?' }
+  };
+
+  // ── Endpoint selection ──
+  function selectEndpoint(btn, id) {
+    document.querySelectorAll('.endpoint-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.request-panel').forEach(p => p.classList.remove('visible'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + id).classList.add('visible');
+  }
+
+  function selectUser(empId) {
+    document.querySelectorAll('.emp-row').forEach(row => {
+      row.classList.toggle('selected', row.dataset.empId === empId);
+    });
+    const tag = document.getElementById('employeeTag');
+    if (tag) tag.textContent = knownEmployees[empId] ? `${empId} selected` : `${empId} live user`;
+  }
+
+  // ── Fill request with employee ──
+  function fillRequest(empId) {
+    selectUser(empId);
+    const employee = knownEmployees[empId] || { message: 'I need HR assistance' };
+    const sessionId = 'session-' + empId;
+
+    document.getElementById('body-request').value = JSON.stringify({
+      user_id: empId,
+      message: employee.message,
+      session_id: sessionId
+    }, null, 2);
+    document.getElementById('body-audit').value = `user_id=${encodeURIComponent(empId)}&limit=5`;
+    document.getElementById('body-memory-get').value = `${empId}?session_id=${encodeURIComponent(sessionId)}`;
+    document.getElementById('body-memory-del').value = `${empId}?session_id=${encodeURIComponent(sessionId)}`;
+
+    document.querySelectorAll('.endpoint-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.request-panel').forEach(p => p.classList.remove('visible'));
+    document.querySelector('.endpoint-btn').classList.add('active');
+    document.getElementById('panel-request').classList.add('visible');
+  }
+
+  // ── Live FastAPI requests ──
+  const apiMap = {
+    request:    { method: 'POST', url: '/api/request', bodyId: 'body-request' },
+    audit:      { method: 'GET',  url: '/api/audit', bodyId: 'body-audit', query: true },
+    'memory-get':  { method: 'GET',    url: '/api/memory/', bodyId: 'body-memory-get', pathValue: true },
+    'memory-post': { method: 'POST',   url: '/api/memory', bodyId: 'body-memory-post' },
+    'memory-del':  { method: 'DELETE', url: '/api/memory/', bodyId: 'body-memory-del', pathValue: true },
+    health:     { method: 'GET',  url: '/api/health' }
+  };
+
+  function endpointFromInput(type) {
+    const cfg = apiMap[type];
+    let url = cfg.url;
+    const inputEl = cfg.bodyId ? document.getElementById(cfg.bodyId) : null;
+    const raw = inputEl ? inputEl.value.trim() : '';
+
+    if (cfg.query && raw) {
+      url += raw.startsWith('?') ? raw : '?' + raw;
+    }
+
+    if (cfg.pathValue) {
+      const value = raw || 'emp_001';
+      // Optional query support: "emp_001?session_id=session-emp_001"
+      const [pathPart, queryPart] = value.split('?');
+      const userId = pathPart.trim() || 'emp_001';
+      url += encodeURIComponent(userId);
+      if (queryPart) url += '?' + queryPart;
+    }
+
+    return { ...cfg, url, raw };
+  }
+
+  function parseUserAndSessionFromPathInput(raw) {
+    const value = (raw || 'emp_001').trim();
+    const [userPart, queryString] = value.split('?');
+    const userId = userPart.trim() || 'emp_001';
+    let sessionId = `session-${userId}`;
+    if (queryString) {
+      const params = new URLSearchParams(queryString);
+      sessionId = params.get('session_id') || sessionId;
+    }
+    return { userId, sessionId };
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  function shortText(value, max = 120) {
+    const text = String(value ?? '');
+    return text.length > max ? text.slice(0, max - 3) + '...' : text;
+  }
+
+  function intentClass(intent) {
+    const value = String(intent || '').toUpperCase();
+    if (value === 'LEAVE') return 'it-leave';
+    if (value === 'SCHEDULING') return 'it-scheduling';
+    if (value === 'COMPLIANCE') return 'it-compliance';
+    return 'it-clarif';
+  }
+
+  function statusClass(status) {
+    const value = String(status || '').toUpperCase();
+    if (value === 'SUCCESS') return 'st-success';
+    if (value === 'FAILED') return 'st-failed';
+    return 'st-partial';
+  }
+
+  function renderAudit(entries) {
+    const tbody = document.getElementById('auditTableBody');
+    const tag = document.getElementById('auditTag');
+    if (!tbody) return;
+    const rows = Array.isArray(entries) ? entries : [];
+    if (tag) tag.textContent = `${rows.length} live row${rows.length === 1 ? '' : 's'} · SQLite`;
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state">No audit records found for this filter yet. Run POST /api/request first.</div></td></tr>`;
+      return;
+    }
+    tbody.innerHTML = rows.map(entry => {
+      const conf = Number(entry.confidence ?? 0);
+      const pct = Math.max(0, Math.min(100, Math.round(conf * 100)));
+      const intent = escapeHtml(entry.intent || 'UNKNOWN');
+      const status = escapeHtml(entry.status || 'PENDING');
+      return `
+        <tr title="${escapeHtml(shortText(entry.user_message || '', 160))}">
+          <td><code style="font-size:11px;color:var(--z-cyan)">${escapeHtml(entry.user_id)}</code></td>
+          <td><span class="intent-tag ${intentClass(intent)}">${intent}</span></td>
+          <td>
+            <div class="conf-bar">
+              <div class="conf-track"><div class="conf-fill" style="width:${pct}%"></div></div>
+              <span style="font-size:10px;font-family:monospace;color:var(--z-muted)">${conf.toFixed(2)}</span>
+            </div>
+          </td>
+          <td style="font-size:11px">${escapeHtml(entry.sub_agent || 'Agent')}</td>
+          <td><span class="status-tag ${statusClass(status)}">${status}</span></td>
+        </tr>`;
+    }).join('');
+  }
+
+  function renderMemory(snapshot) {
+    if (!snapshot || typeof snapshot !== 'object') return;
+    const userId = snapshot.user_id || 'unknown';
+    selectUser(userId);
+    const tag = document.getElementById('memoryTag');
+    if (tag) tag.textContent = `${userId} live snapshot`;
+
+    const stmBox = document.getElementById('stmEntries');
+    const ltmBox = document.getElementById('ltmEntries');
+
+    const stm = Array.isArray(snapshot.stm) ? snapshot.stm : [];
+    const ltm = Array.isArray(snapshot.ltm) ? snapshot.ltm : [];
+
+    if (stmBox) {
+      stmBox.innerHTML = stm.length ? stm.map(item => {
+        const role = String(item.role || 'user').toLowerCase();
+        const roleClass = role === 'agent' ? 'mr-agent' : 'mr-user';
+        return `
+          <div class="mem-entry me-stm">
+            <div class="mem-role ${roleClass}">${escapeHtml(role)}</div>
+            ${escapeHtml(shortText(item.content || '', 180))}
+          </div>`;
+      }).join('') : `<div class="empty-state">No short-term memory for this user/session yet.</div>`;
+    }
+
+    if (ltmBox) {
+      ltmBox.innerHTML = ltm.length ? ltm.map(item => `
+        <div class="mem-entry me-ltm">
+          <div class="mem-role mr-ltm">${escapeHtml(item.event_type || 'MEMORY')} · persisted</div>
+          ${escapeHtml(shortText(item.summary || '', 220))}
+          <div><span class="sig-badge">sig = ${Number(item.significance ?? 0).toFixed(2)} ✓</span></div>
+        </div>`).join('') : `<div class="empty-state">No long-term memory persisted for this user yet.</div>`;
+    }
+  }
+
+  async function refreshAuditForUser(userId, limit = 5) {
+    try {
+      const res = await fetch(`/api/audit?user_id=${encodeURIComponent(userId)}&limit=${limit}`);
+      if (!res.ok) throw new Error('Audit refresh failed');
+      renderAudit(await res.json());
+    } catch (err) {
+      console.warn(err);
+    }
+  }
+
+  async function refreshMemoryForUser(userId, sessionId) {
+    try {
+      const sid = sessionId || `session-${userId}`;
+      const res = await fetch(`/api/memory/${encodeURIComponent(userId)}?session_id=${encodeURIComponent(sid)}`);
+      if (!res.ok) throw new Error('Memory refresh failed');
+      renderMemory(await res.json());
+    } catch (err) {
+      console.warn(err);
+    }
+  }
+
+  async function refreshUserViews(userId, sessionId) {
+    await Promise.all([
+      refreshAuditForUser(userId),
+      refreshMemoryForUser(userId, sessionId)
+    ]);
+  }
+
+  // ── Run real request against the FastAPI backend ──
+  async function runRequest(type) {
+    const respBox = document.getElementById('resp-' + type);
+    const cfg = endpointFromInput(type);
+    respBox.style.display = 'block';
+    respBox.innerHTML = `
+      <div class="response-header">
+        <span style="color:var(--z-muted);font-size:11px">Sending ${cfg.method} ${cfg.url}...</span>
+        <span class="spinner"></span>
+      </div>`;
+
+    const started = performance.now();
+    let status = 0;
+    let statusText = 'Network Error';
+    let data;
+    let requestBody = null;
+
+    try {
+      const options = { method: cfg.method, headers: { 'Accept': 'application/json' } };
+      if (cfg.method !== 'GET' && cfg.method !== 'DELETE') {
+        // Validate JSON before sending, just like Swagger UI does.
+        try { requestBody = JSON.parse(cfg.raw); }
+        catch (err) { throw new Error('Invalid JSON body: ' + err.message); }
+        options.headers['Content-Type'] = 'application/json';
+        options.body = cfg.raw;
+      }
+
+      const res = await fetch(cfg.url, options);
+      status = res.status;
+      statusText = res.statusText || (res.ok ? 'OK' : 'Error');
+      const text = await res.text();
+      try { data = text ? JSON.parse(text) : null; }
+      catch { data = text; }
+    } catch (err) {
+      data = { error: err.message || String(err) };
+    }
+
+    const ms = Math.round(performance.now() - started);
+    const ok = status >= 200 && status < 300;
+    const statusLabel = status ? String(status) : 'ERR';
+    
+    // Special formatting for HR request responses: unescape the response field
+    let displayData = data;
+    if (type === 'request' && data && data.response && typeof data.response === 'string') {
+      displayData = {
+        ...data,
+        response: data.response.replace(/\\n/g, '\n')
+      };
+    }
+    
+    const bodyText = typeof displayData === 'string' ? displayData : JSON.stringify(displayData, null, 2);
+
+    respBox.innerHTML = `
+      <div class="response-header">
+        <span class="response-code ${ok ? 'code-200' : 'code-err'}">${statusLabel}</span>
+        <span style="color:var(--z-muted);font-size:11px">${statusText} · ${ms}ms · ${cfg.method} ${cfg.url}</span>
+      </div>
+      <div class="response-body">${syntaxHighlight(bodyText || '')}</div>`;
+
+    if (!ok) return;
+
+    if (type === 'request' && data && data.intent) {
+      animateFlow(data.intent);
+      const userId = data.user_id || (requestBody && requestBody.user_id) || 'emp_001';
+      const sessionId = data.session_id || (requestBody && requestBody.session_id) || `session-${userId}`;
+      document.getElementById('body-audit').value = `user_id=${encodeURIComponent(userId)}&limit=5`;
+      document.getElementById('body-memory-get').value = `${userId}?session_id=${encodeURIComponent(sessionId)}`;
+      document.getElementById('body-memory-del').value = `${userId}?session_id=${encodeURIComponent(sessionId)}`;
+      await refreshUserViews(userId, sessionId);
+    }
+
+    if (type === 'audit') {
+      renderAudit(data);
+      const params = new URLSearchParams((cfg.raw || '').replace(/^\?/, ''));
+      const userId = params.get('user_id');
+      if (userId) selectUser(userId);
+    }
+
+    if (type === 'memory-get') {
+      renderMemory(data);
+    }
+
+    if (type === 'memory-post') {
+      const userId = (requestBody && requestBody.user_id) || (data && data.user_id);
+      if (userId) {
+        document.getElementById('body-memory-get').value = `${userId}?session_id=session-${userId}`;
+        document.getElementById('body-audit').value = `user_id=${encodeURIComponent(userId)}&limit=5`;
+        await refreshMemoryForUser(userId, `session-${userId}`);
+      }
+    }
+
+    if (type === 'memory-del') {
+      const parsed = parseUserAndSessionFromPathInput(cfg.raw);
+      await refreshMemoryForUser(parsed.userId, parsed.sessionId);
+    }
+  }
+
+  function syntaxHighlight(json) {
+    return json
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, m => {
+        if (/^"/.test(m)) return /:$/.test(m) ? `<span class="json-key">${m}</span>` : `<span class="json-str">${m}</span>`;
+        if (/true|false/.test(m)) return `<span class="json-bool">${m}</span>`;
+        if (/null/.test(m)) return `<span class="json-null">${m}</span>`;
+        return `<span class="json-num">${m}</span>`;
+      });
+  }
+
+  // ── Flow animation ──
+  function animateFlow(intent) {
+    const steps = ['fs0','fs1','fs2','fs3','fs4','fs5'];
+    const statuses = ['fst0','fst1','fst2','fst3','fst4','fst5'];
+    const agentNames = { LEAVE:'run_leave_agent', SCHEDULING:'run_scheduling_agent', COMPLIANCE:'run_compliance_agent', CLARIFICATION:'run_clarification_agent' };
+
+    steps.forEach((s,i) => {
+      document.getElementById(s).className = 'flow-step';
+      document.getElementById(statuses[i]).className = 'flow-status fs-wait';
+      document.getElementById(statuses[i]).textContent = 'WAIT';
+    });
+
+    if (intent && agentNames[intent]) {
+      document.querySelector('#fs3 .flow-name').textContent = agentNames[intent] || 'run_agent';
+    }
+
+    steps.forEach((s,i) => {
+      setTimeout(() => {
+        document.getElementById(s).classList.add('active');
+        document.getElementById(statuses[i]).className = 'flow-status fs-active';
+        document.getElementById(statuses[i]).textContent = 'RUN';
+        setTimeout(() => {
+          document.getElementById(s).classList.remove('active');
+          document.getElementById(s).classList.add('done');
+          document.getElementById(statuses[i]).className = 'flow-status fs-done';
+          document.getElementById(statuses[i]).textContent = 'DONE';
+        }, 700);
+      }, i * 800);
+    });
+  }
+
+  async function refreshSystemStatus() {
+    const pill = document.querySelector('.status-pill');
+    if (!pill) return;
+    try {
+      const res = await fetch('/api/health');
+      if (!res.ok) throw new Error('Health check failed');
+      const data = await res.json();
+      pill.innerHTML = '<div class="status-dot"></div> System Online';
+      const versionBadge = document.querySelector('.nav-badge');
+      if (versionBadge && data.version) versionBadge.textContent = 'v' + data.version;
+    } catch (err) {
+      pill.innerHTML = '<div class="status-dot" style="background:var(--z-red);box-shadow:0 0 10px var(--z-red)"></div> API Offline';
+    }
+  }
+
+  refreshSystemStatus();
+  // Keep the bottom panels live from the start instead of showing fixed demo data only.
+  refreshUserViews('emp_001', 'session-emp_001');
+</script>
+</body>
+</html>
